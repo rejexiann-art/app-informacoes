@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Armazém de Informações</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #6a1b9a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .item {
+      background: #eeeeee;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Armazém de Informações</h2>
+
+    <input type="text" id="titulo" placeholder="Título">
+    <textarea id="descricao" placeholder="Digite a informação"></textarea>
+
+    <button onclick="salvar()">Salvar informação</button>
+
+    <hr>
+
+    <input type="text" id="busca" placeholder="Buscar informação..." onkeyup="buscar()">
+
+    <button onclick="carregar()">Carregar informações</button>
+
+    <div id="lista"></div>
+  </div>
+
+  <script>
+    const URL = "https://script.google.com/macros/s/AKfycbz7iJdoZoxuDUMZZ7mjB12SUhlKI3Q0KQjpFFljgMWZ80OH_WZs2yGD-crXPcSPEo0nKA/exec";
+
+    let dados = [];
+
+    function salvar() {
+      const titulo = document.getElementById("titulo").value;
+      const descricao = document.getElementById("descricao").value;
+
+      if (titulo === "" || descricao === "") {
+        alert("Preencha o título e a descrição.");
+        return;
+      }
+
+      fetch(URL, {
+        method: "POST",
+        body: JSON.stringify({
+          titulo: titulo,
+          descricao: descricao
+        })
+      })
+      .then(() => {
+        alert("Informação salva com sucesso!");
+        document.getElementById("titulo").value = "";
+        document.getElementById("descricao").value = "";
+        carregar();
+      })
+      .catch(() => {
+        alert("Erro ao salvar. Verifique o link da API.");
+      });
+    }
+
+    function carregar() {
+      fetch(URL)
+      .then(resposta => resposta.json())
+      .then(data => {
+        dados = data.slice(1);
+        mostrar(dados);
+      });
+    }
+
+    function mostrar(lista) {
+      const area = document.getElementById("lista");
+      area.innerHTML = "";
+
+      lista.forEach(linha => {
+        area.innerHTML += `
+          <div class="item">
+            <strong>${linha[1]}</strong>
+            <p>${linha[2]}</p>
+            <small>${linha[0]}</small>
+          </div>
+        `;
+      });
+    }
+
+    function buscar() {
+      const texto = document.getElementById("busca").value.toLowerCase();
+
+      const resultado = dados.filter(linha => {
+        return String(linha[1]).toLowerCase().includes(texto) ||
+               String(linha[2]).toLowerCase().includes(texto);
+      });
+
+      mostrar(resultado);
+    }
+
+    carregar();
+  </script>
+
+</body>
+</html>
